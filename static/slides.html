@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TestMind AI · 24号项目汇报（网页版 PPT）</title>
+  <style>
+    /* ===========================================
+       1. BASE TOKENS & VIEWPORT-SAFE FOUNDATION
+       =========================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      /* 1 主色 + 1 中性体系 + 2 语义色（降饱和柔化，投影护眼） */
+      --brand: #0D9488;
+      --brand-hover: #0F766E;
+      --brand-soft: rgba(13, 148, 136, 0.09);
+      --brand-soft-strong: rgba(13, 148, 136, 0.16);
+      --brand-light: #5EEAD4;
+
+      --canvas: #F6F8FB;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --divider: #EEF2F6;
+      --text-title: #0F172A;
+      --text-body: #1E293B;
+      --text-muted: #64748B;
+
+      --sem-pass: #10B981;
+      --sem-pass-bg: rgba(16, 185, 129, 0.15);
+      --sem-fail: #DC3D5A;
+      --sem-fail-bg: rgba(220, 61, 90, 0.14);
+      --sem-fail-tint: #FDF2F4;
+
+      --code-bg: #111827;
+
+      /* 字体与层级（投影可读性优先） */
+      --font-sans: "Inter", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+
+      --title-size: clamp(42px, 4.6vw, 62px);
+      --h2-size: clamp(28px, 2.6vw, 40px);
+      --h3-size: clamp(18px, 1.5vw, 22px);
+      --body-size: clamp(15px, 1.25vw, 19px);
+      --small-size: clamp(13px, 1vw, 15px);
+      --code-size: clamp(13px, 1vw, 15px);
+
+      --slide-pad-x: clamp(24px, 4.5vw, 68px);
+      --slide-pad-y: clamp(22px, 3.6vh, 48px);
+      --content-gap: clamp(16px, 2.2vh, 28px);
+      --card-pad: clamp(20px, 2vw, 28px);
+      --card-radius: 16px;
+      --card-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+
+      --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+      --dur: 420ms;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      background: #0F172A;
+      color: var(--text-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html {
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: min(94vw, 1300px);
+      margin: 0 auto;
+      max-height: 100%;
+      overflow: hidden;
+      padding: var(--slide-pad-y) var(--slide-pad-x);
+      gap: var(--content-gap);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ===========================================
+       2. DARK (COVER & CLOSING) VS LIGHT CONTENT
+       =========================================== */
+    .slide-dark {
+      background:
+        radial-gradient(circle at 82% 24%, rgba(13, 148, 136, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 14% 84%, rgba(14, 116, 144, 0.18) 0%, transparent 48%),
+        linear-gradient(140deg, #0B1324 0%, #0F1D32 52%, #0D2532 100%);
+      color: #F8FAFC;
+    }
+
+    .slide-dark::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 52px 52px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide-light {
+      background: var(--canvas);
+      color: var(--text-body);
+    }
+
+    /* 低透明度氛围同心圆装饰（0.08-0.14，不抢文字） */
+    .geo-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .geo-ring-1 {
+      width: clamp(260px, 34vw, 480px);
+      height: clamp(260px, 34vw, 480px);
+      right: calc(-1 * clamp(30px, 4vw, 70px));
+      top: 10%;
+      border: 1px solid rgba(94, 234, 212, 0.12);
+      background: radial-gradient(circle, rgba(13, 148, 136, 0.10), transparent 72%);
+    }
+    .geo-ring-2 {
+      width: clamp(160px, 21vw, 300px);
+      height: clamp(160px, 21vw, 300px);
+      right: clamp(32px, 5vw, 88px);
+      top: 23%;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.08), transparent 72%);
+    }
+
+    /* ===========================================
+       3. TYPOGRAPHY & HIERARCHY
+       =========================================== */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 0.9vw, 13.5px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand);
+    }
+    .slide-dark .kicker { color: var(--brand-light); }
+
+    h1 {
+      margin: 0;
+      font-size: var(--title-size);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--h2-size);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--text-title);
+    }
+    .slide-dark h2 { color: #FFFFFF; }
+
+    h3 {
+      margin: 0;
+      font-size: var(--h3-size);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-title);
+    }
+    .slide-dark h3 { color: #FFFFFF; }
+
+    p {
+      margin: 0;
+      font-size: var(--body-size);
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text-body);
+    }
+    .slide-dark p { color: #CBD5E1; }
+
+    .text-muted {
+      font-size: var(--small-size);
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(13, 148, 136, 0.18);
+      border: 1px solid rgba(94, 234, 212, 0.30);
+      color: #99F6E4;
+      font-size: var(--small-size);
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    /* ===========================================
+       4. UNIFIED CARDS, GRIDS & BADGES (NO NESTED BOXES)
+       =========================================== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 1.8vw, 24px);
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(14px, 1.5vw, 20px);
+      align-items: stretch;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(16px, 1.8vw, 24px);
+      align-items: stretch;
+    }
+
+    .grid-split {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: clamp(18px, 2vw, 28px);
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: var(--card-pad);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.1vw, 14px);
+    }
+
+    .card-glass {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: var(--card-radius);
+      padding: var(--card-pad);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.1vw, 14px);
+    }
+
+    /* 全站统一尺寸与主色序号圆标 */
+    .badge-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .badge-num.soft {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .badge-num.fail {
+      background: var(--sem-fail);
+      color: #FFFFFF;
+    }
+
+    /* 取代“卡片套卡片”：底部无边框柔底指标带 */
+    .metric-strip {
+      margin-top: auto;
+      padding: 14px 16px 6px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-strip.tinted {
+      background: var(--brand-soft);
+      border-top: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.2vw, 32px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--brand);
+    }
+    .metric-label {
+      font-size: var(--small-size);
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Slide 3 双引擎底部横卡（撑满均衡留白） */
+    .engine-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--card-radius);
+      padding: var(--card-pad);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2vw, 24px);
+    }
+
+    /* Slide 4 无嵌套分隔线用例列表 */
+    .case-list {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .case-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .case-row:last-child { border-bottom: none; }
+    .case-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .case-title {
+      font-size: clamp(14px, 1.15vw, 17px);
+      font-weight: 600;
+      color: var(--text-title);
+      line-height: 1.4;
+    }
+    .case-ep {
+      font-family: var(--font-mono);
+      font-size: var(--small-size);
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ===========================================
+       5. SLIDE 5 CHART (Y-AXIS + SUMMARY DIVIDER)
+       =========================================== */
+    .chart-card {
+      justify-content: space-between;
+    }
+    .chart-top {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chart-legend {
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      font-size: var(--small-size);
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-grid-wrap {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 10px;
+      align-items: stretch;
+      flex: 1;
+      min-height: clamp(200px, 32vh, 300px);
+      margin-top: 6px;
+    }
+
+    .y-axis {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 30px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .plot-shell {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .plot-area {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: end;
+      border-bottom: 1px solid #CBD5E1;
+      padding-top: 18px;
+    }
+
+    .plot-lines {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .plot-lines span {
+      width: 100%;
+      border-top: 1px dashed #E2E8F0;
+    }
+    .plot-lines span:last-child { border-top: none; }
+
+    .bar-col-group {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(6px, 0.8vw, 12px);
+      padding: 0 8px;
+    }
+
+    /* 第 4 组综合通过率：细分隔线 + 极淡中性底色区分维度 */
+    .bar-col-group.summary-group {
+      border-left: 1px solid #CBD5E1;
+      background: rgba(15, 23, 42, 0.025);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .bar-item {
+      width: clamp(20px, 2.4vw, 34px);
+      height: 0;
+      border-radius: 6px 6px 0 0;
+      position: relative;
+      transition: height 650ms var(--ease-out);
+    }
+    .slide.is-visible .bar-item { height: var(--h); }
+
+    .bar-item .bar-val {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: clamp(11px, 0.9vw, 13px);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bar-v1 { background: var(--sem-fail); }
+    .bar-v1 .bar-val { color: var(--sem-fail); }
+    .bar-v2 { background: var(--sem-pass); }
+    .bar-v2 .bar-val { color: var(--sem-pass); }
+
+    .x-axis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 30px;
+      align-items: center;
+    }
+    .x-label {
+      text-align: center;
+      font-size: var(--small-size);
+      color: var(--text-body);
+      font-weight: 400;
+    }
+    .x-label.summary {
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    /* ===========================================
+       6. SLIDE 6 CODE BLOCKS & DIFF HIGHLIGHT
+       =========================================== */
+    .code-box {
+      background: var(--code-bg);
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 0.92vw, 14px);
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .card-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+    .slide-dark .card-meta {
+      border-top-color: rgba(255, 255, 255, 0.12);
+      color: var(--brand-light);
+    }
+
+    .planb-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .planb-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .planb-item strong {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--brand);
+    }
+    .planb-item span {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .diff-line {
+      display: block;
+      padding: 2px 10px;
+      margin: 0 -10px;
+      border-radius: 4px;
+    }
+    .diff-del {
+      background: var(--sem-fail-bg);
+      color: #FDA4AF;
+    }
+    .diff-add {
+      background: var(--sem-pass-bg);
+      color: #6EE7B7;
+    }
+    .diff-ctx { color: #CBD5E1; }
+
+    .status-note {
+      margin-top: auto;
+      background: var(--sem-fail-tint);
+      color: #9F1239;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: var(--small-size);
+      line-height: 1.6;
+    }
+
+    .bug-headline {
+      font-size: clamp(15px, 1.25vw, 18px);
+      font-weight: 600;
+      color: var(--sem-fail);
+      line-height: 1.45;
+    }
+
+    /* ===========================================
+       7. SLIDE 7 LIGHT DEMO TRANSITION CTA
+       =========================================== */
+    .demo-step-card {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .demo-cta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: clamp(16px, 1.25vw, 18px);
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-cta-primary {
+      background: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+    }
+    .btn-cta-primary:hover {
+      background: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+    .btn-cta-secondary {
+      background: var(--surface);
+      color: var(--text-title);
+      border: 1px solid #CBD5E1;
+    }
+    .btn-cta-secondary:hover { background: #F1F5F9; }
+
+    .server-status-bar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #475569;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .server-status-bar.online {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #047857;
+    }
+    .server-status-bar.offline {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      color: #BE123C;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94A3B8;
+      flex-shrink: 0;
+    }
+    .server-status-bar.online .status-dot { background: #10B981; }
+    .server-status-bar.offline .status-dot { background: #F43F5E; }
+    .btn-recheck {
+      border: 1px solid #FDA4AF;
+      background: #FFFFFF;
+      color: #BE123C;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-recheck:hover { background: #FFE4E6; }
+    @keyframes statusShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .server-status-bar.attention {
+      animation: statusShake 0.36s ease;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
+    }
+
+    /* ===========================================
+       8. RESTRAINED ENTRANCE ANIMATIONS (420ms)
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+    }
+    .slide.is-visible .reveal { opacity: 1; transform: translateY(0); }
+    .slide.is-visible .reveal.d1 { transition-delay: 70ms; }
+    .slide.is-visible .reveal.d2 { transition-delay: 140ms; }
+    .slide.is-visible .reveal.d3 { transition-delay: 210ms; }
+    .slide.is-visible .reveal.d4 { transition-delay: 280ms; }
+
+    /* ===========================================
+       9. SUBTLE NAVIGATION CHROME (AUTO-FADE)
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 12.5%;
+      background: linear-gradient(90deg, #0D9488, #14B8A6);
+      z-index: 100;
+      transition: width 320ms var(--ease-out);
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: clamp(12px, 1.5vw, 22px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      z-index: 90;
+    }
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(148, 163, 184, 0.45);
+      cursor: pointer;
+      transition: height 260ms var(--ease-out), background 260ms var(--ease-out);
+    }
+    .nav-dot.active {
+      height: 22px;
+      background: var(--brand);
+    }
+
+    /* 默认半透明淡化，悬停或移动鼠标时浮现 */
+    .deck-controls {
+      position: fixed;
+      left: clamp(14px, 1.8vw, 24px);
+      bottom: clamp(12px, 1.6vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #E2E8F0;
+      backdrop-filter: blur(8px);
+      z-index: 95;
+      font-size: 12px;
+      opacity: 0.22;
+      transition: opacity 300ms ease;
+    }
+    .deck-controls.awake,
+    .deck-controls:hover,
+    .deck-controls:focus-within {
+      opacity: 0.94;
+    }
+    .ctrl-btn {
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+    .ctrl-btn.accent { background: var(--brand); color: #FFFFFF; font-weight: 600; }
+    .ctrl-btn.accent:hover { background: var(--brand-hover); }
+    .ctrl-sep { width: 1px; height: 13px; background: rgba(255, 255, 255, 0.2); margin: 0 2px; }
+    .slide-counter { font-family: var(--font-mono); font-size: 12px; min-width: 36px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      right: clamp(16px, 2vw, 28px);
+      bottom: clamp(56px, 7vh, 72px);
+      width: min(92vw, 500px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      color: #E2E8F0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      z-index: 96;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      display: none;
+    }
+    .notes-drawer.open { display: block; }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--brand-light);
+      font-weight: 600;
+    }
+    .notes-body { font-size: 14px; line-height: 1.65; color: #CBD5E1; }
+
+    /* ===========================================
+       10. RESPONSIVE, SHORT-SCREEN & PRINT / PDF
+       =========================================== */
+    @media (max-height: 700px) {
+      :root {
+        --slide-pad-y: clamp(14px, 2.4vh, 26px);
+        --content-gap: clamp(12px, 1.5vh, 18px);
+        --card-pad: clamp(14px, 1.5vw, 20px);
+        --h2-size: clamp(24px, 2.3vw, 32px);
+        --body-size: clamp(14px, 1.15vw, 17px);
+      }
+      .chart-grid-wrap { min-height: 170px; }
+    }
+
+    @media (max-height: 600px) {
+      :root {
+        --slide-pad-y: 12px;
+        --content-gap: 10px;
+        --card-pad: 12px;
+        --title-size: clamp(32px, 3.6vw, 44px);
+        --h2-size: clamp(21px, 2vw, 26px);
+        --body-size: 14px;
+      }
+      .nav-dots, .geo-ring { display: none; }
+    }
+
+    @media (max-height: 500px) {
+      :root {
+        --slide-pad-y: 8px;
+        --title-size: 28px;
+        --h2-size: 20px;
+        --body-size: 13.5px;
+      }
+    }
+
+    /* 窄屏单列时解除高度锁死，允许自然纵向滚动 */
+    @media (max-width: 780px) {
+      html { scroll-snap-type: none; }
+      .slide { height: auto; min-height: 100dvh; overflow: visible; }
+      .slide-content { max-height: none; overflow: visible; }
+      .grid-3, .grid-4, .grid-2, .grid-split, .planb-strip { grid-template-columns: 1fr; }
+      .nav-dots { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* 打印 / 另存为 PDF 完整支持（每页独立分页不裁切） */
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        scroll-snap-type: none !important;
+        background: #FFFFFF !important;
+      }
+      .slide {
+        width: 100% !important;
+        height: 9in !important;
+        overflow: visible !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .slide:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .bar-item { height: var(--h) !important; }
+      .progress-bar, .nav-dots, .deck-controls, .notes-drawer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <nav class="nav-dots" id="navDots" aria-label="幻灯片页码导航"></nav>
+
+  <main id="deck">
+    <!-- ==================== SLIDE 1: 深色封面 ==================== -->
+    <section class="slide slide-dark" id="slide-1" data-note="开场（0:00-0:20）：各位老师、同学大家好！今天我汇报的项目是 TestMind AI——一款结合人工智能与软件测试工程的智能测试与缺陷诊断平台。接下来我会用前 2 分 10 秒介绍核心设计，中间 2 分 20 秒在同一个浏览器内无缝切入系统界面完成全流程实操演示，最后 30 秒回到第 8 页总结致谢。">
+      <div class="geo-ring geo-ring-1" aria-hidden="true"></div>
+      <div class="geo-ring geo-ring-2" aria-hidden="true"></div>
+      <div class="slide-content">
+        <div class="pill-tag reveal">AI + 软件测试全流程融合项目</div>
+        <h1 class="reveal d1">TestMind AI</h1>
+        <h2 class="reveal d2" style="font-weight: 600; color: #E2E8F0;">智能测试用例生成、自动化执行与缺陷诊断平台</h2>
+        <p class="reveal d3" style="max-width: 780px;">
+          需求解析 &nbsp;·&nbsp; 四维测试设计 &nbsp;·&nbsp; 双版本靶场实测 &nbsp;·&nbsp; AI 根因剖析与修复建议
+        </p>
+        <div class="card-glass reveal d4" style="max-width: 580px; flex-direction: row; align-items: center; justify-content: space-between; padding: 16px 24px;">
+          <span style="color: #E2E8F0; font-size: var(--small-size); font-weight: 500;">24号项目汇报（5分钟功能演示）</span>
+          <span style="color: var(--brand-light); font-size: var(--small-size); font-weight: 600;">人工智能工坊</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: 背景与痛点 ==================== -->
+    <section class="slide slide-light" id="slide-2" data-note="痛点与价值（0:20-0:45）：在实际软件研发中，测试环节常面临三大难题：手写测试用例容易漏掉边界与安全场景、版本迭代后回归测试重复枯燥、定位 500 报错和写缺陷单很耗精力。TestMind AI 把 AI 能力嵌入到这三个关键环节，实现全流程提效。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">01 / BACKGROUND &amp; VALUE</div>
+          <h2>传统软件测试三大痛点与 AI 赋能价值</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card reveal d1">
+            <span class="badge-num">01</span>
+            <h3>用例设计耗时长</h3>
+            <p>需求文档多为自然语言，人工梳理等价类、边界值、异常与安全场景易遗漏且耗时数小时。</p>
+            <div class="metric-strip">
+              <div class="metric-val">&lt; 1 s</div>
+              <div class="metric-label">13 条四维结构化用例秒级生成</div>
+            </div>
+          </article>
+          <article class="card reveal d2">
+            <span class="badge-num">02</span>
+            <h3>回归验证重复繁琐</h3>
+            <p>每次代码修改都要手工重测核心接口，边界条件与状态机幂等校验很难持续全面覆盖。</p>
+            <div class="metric-strip">
+              <div class="metric-val">&lt; 50 ms</div>
+              <div class="metric-label">一键自动化全量接口回归</div>
+            </div>
+          </article>
+          <article class="card reveal d3">
+            <span class="badge-num">03</span>
+            <h3>缺陷定位依赖经验</h3>
+            <p>接口报错后需人工对照日志与源码排查根因，缺陷单编写与研发修复沟通成本高。</p>
+            <div class="metric-strip">
+              <div class="metric-val">Auto Diff</div>
+              <div class="metric-label">AI 根因剖析与修复代码建议</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: 系统架构与双引擎 ==================== -->
+    <section class="slide slide-light" id="slide-3" data-note="系统架构（0:45-1:10）：系统采用四步闭环设计：需求生成用例、引擎自动执行、AI 诊断缺陷、回归导出报告。特别值得一提的是我们的双引擎设计：既支持配置 DeepSeek、通义千问等真实大模型 API，又内置了本地智能引擎兜底，哪怕汇报现场断网也能 100% 流畅演示。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">02 / SYSTEM ARCHITECTURE</div>
+          <h2>四步闭环架构与双引擎高可用设计</h2>
+        </div>
+        <div class="grid-4">
+          <article class="card reveal d1">
+            <span class="badge-num">01</span>
+            <h3>需求解析与用例工坊</h3>
+            <p>输入自然语言需求，按四维测试方法生成结构化可执行用例，支持导出 Excel 与 Markdown。</p>
+            <div class="card-meta">产出：可执行用例 + Excel</div>
+          </article>
+          <article class="card reveal d2">
+            <span class="badge-num">02</span>
+            <h3>自动化测试执行引擎</h3>
+            <p>对内置靶场与外部接口发起真实请求校验，自动比对状态码与关键字断言，记录毫秒级耗时。</p>
+            <div class="card-meta">产出：状态码 / 关键字断言</div>
+          </article>
+          <article class="card reveal d3">
+            <span class="badge-num">03</span>
+            <h3>AI 缺陷根因诊断台</h3>
+            <p>自动剖析失败响应与异常堆栈，定级 P0/P1、整理复现步骤并直接给出修复代码 Diff。</p>
+            <div class="card-meta">产出：P0/P1 缺陷单 + Diff</div>
+          </article>
+          <article class="card reveal d4">
+            <span class="badge-num">04</span>
+            <h3>回归验证与质量报告</h3>
+            <p>一键切换 v1.1 修复版全量回归，缺陷自动流转已验证，并生成可打印可视化测试报告。</p>
+            <div class="card-meta">产出：100% 回归 + HTML 报告</div>
+          </article>
+        </div>
+
+        <div class="engine-banner reveal d4">
+          <span class="badge-num soft" style="width: 46px; height: 46px; font-size: 16px;">AI</span>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h3>双引擎智能调度</h3>
+            <p>
+              在线模式支持接入 DeepSeek / 通义千问 / OpenAI 等任意兼容大模型 API 并提供连通性检测；断网或未填 Key 时自动启用本地语义解析与规则引擎兜底，确保 100% 稳定运行。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: 核心功能一 · AI 用例工坊 ==================== -->
+    <section class="slide slide-light" id="slide-4" data-note="核心功能一（1:10-1:30）：在 AI 用例工坊中，我们不是让 AI 随意写几句描述，而是严格结合软件测试的等价类、边界值、异常流和安全性四大方法，直接输出带请求参数与预期状态码的可执行用例，还能一键导出规范的 Excel 用例表。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">03 / AI TEST CASE STUDIO</div>
+          <h2>核心功能一：融合软件测试方法论的 AI 用例工坊</h2>
+        </div>
+        <div class="grid-split">
+          <div class="grid-2" style="gap: 16px;">
+            <article class="card reveal d1">
+              <span class="badge-num soft">01</span>
+              <h3>等价类划分</h3>
+              <p>拆分有效与无效输入区间，保障正常主路径与异常拦截全覆盖。</p>
+            </article>
+            <article class="card reveal d2">
+              <span class="badge-num soft">02</span>
+              <h3>边界值分析</h3>
+              <p>精准锁定满 100 元、密码 6 位、分页 = 0 等临界点，专抓 Off-by-one 缺陷。</p>
+            </article>
+            <article class="card reveal d3">
+              <span class="badge-num soft">03</span>
+              <h3>异常流测试</h3>
+              <p>构造缺失字段、空值 null、负数金额与重复退款状态机测试。</p>
+            </article>
+            <article class="card reveal d4">
+              <span class="badge-num soft">04</span>
+              <h3>安全性测试</h3>
+              <p>自动注入 SQL 注入与非法字符载荷，守住接口认证安全防线。</p>
+            </article>
+          </div>
+
+          <article class="card reveal d3">
+            <h3>AI 生成结构化可执行用例（优惠券满 100 减 20）</h3>
+            <div class="case-list">
+              <div class="case-row">
+                <span class="case-tag">P0</span>
+                <div>
+                  <div class="case-title">TC-006 · 有效等价类：订单 150 元核销成功（实付 130）</div>
+                  <div class="case-ep">POST /sut/api/coupons/apply → 预期 HTTP 200</div>
+                </div>
+              </div>
+              <div class="case-row">
+                <span class="case-tag">P0</span>
+                <div>
+                  <div class="case-title">TC-008 · 边界值校验：金额恰好 100 元应享受满减（实付 80）</div>
+                  <div class="case-ep">POST /sut/api/coupons/apply → 预期 HTTP 200</div>
+                </div>
+              </div>
+              <div class="case-row">
+                <span class="case-tag">P0</span>
+                <div>
+                  <div class="case-title">TC-009 · 异常流校验：负数金额（-50）必须拦截防资损</div>
+                  <div class="case-ep">POST /sut/api/coupons/apply → 预期 HTTP 400</div>
+                </div>
+              </div>
+            </div>
+            <div class="text-muted" style="color: var(--brand); font-weight: 500;">
+              支持一键入库 SQLite、在线筛选管理及导出规范 Excel（.xlsx）/ Markdown
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: 核心功能二 · 自动化执行与分组柱状图 ==================== -->
+    <section class="slide slide-light" id="slide-5" data-note="核心功能二（1:30-1:50）：为了让演示不只是静态页面，我们在后端内置了一套真实的双版本被测业务靶场。v1.0 埋设了 6 类经典线上 Bug，自动化引擎跑 13 条用例能抓出 7 条失败（覆盖全部 6 类缺陷，其中 2 条密码校验用例同属一类）；修复后切到 v1.1 一键回归，通过率从 46.2% 直接拉满到 100%。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">04 / AUTOMATED EXECUTION &amp; REGRESSION</div>
+          <h2>核心功能二：真实接口自动化执行与双版本靶场回归</h2>
+        </div>
+        <div class="grid-split" style="flex: 1;">
+          <article class="card reveal d1">
+            <h3>内置双版本业务靶场（真实捕获缺陷）</h3>
+            <p>
+              <span style="color: var(--sem-fail); font-weight: 600;">v1.0 待测缺陷版：</span>7 条失败用例覆盖 6 类高频工程缺陷（其中 2 条密码校验用例同属一类）——SQL 注入、空/短密码 500、满 100 边界 &gt; 误写、负数金额、重复退款、分页除零崩溃。
+            </p>
+            <p>
+              <span style="color: var(--sem-pass); font-weight: 600;">v1.1 AI 修复回归版：</span>一键切换至应用 AI 修复方案后的靶场版本，全量 13 条用例一键重跑，通过率由 46.2% 跃升至 100%。
+            </p>
+            <div class="metric-strip tinted">
+              <div class="metric-val">&lt; 50 ms</div>
+              <div class="metric-label">全量 13 条接口自动化断言执行总耗时</div>
+            </div>
+          </article>
+
+          <article class="card chart-card reveal d2">
+            <div class="chart-top">
+              <h3>v1.0 缺陷捕获 vs v1.1 回归验证通过率</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><i class="legend-dot" style="background: var(--sem-fail);"></i>v1.0 待测缺陷版</span>
+                <span class="legend-item"><i class="legend-dot" style="background: var(--sem-pass);"></i>v1.1 AI 修复回归版</span>
+              </div>
+            </div>
+
+            <div class="chart-grid-wrap">
+              <div class="y-axis" aria-hidden="true">
+                <span>100%</span>
+                <span>75%</span>
+                <span>50%</span>
+                <span>25%</span>
+                <span>0%</span>
+              </div>
+              <div class="plot-shell">
+                <div class="plot-area">
+                  <div class="plot-lines" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="bar-col-group">
+                    <div class="bar-item bar-v1" style="--h: 40%;"><span class="bar-val">40%</span></div>
+                    <div class="bar-item bar-v2" style="--h: 100%;"><span class="bar-val">100%</span></div>
+                  </div>
+                  <div class="bar-col-group">
+                    <div class="bar-item bar-v1" style="--h: 50%;"><span class="bar-val">50%</span></div>
+                    <div class="bar-item bar-v2" style="--h: 100%;"><span class="bar-val">100%</span></div>
+                  </div>
+                  <div class="bar-col-group">
+                    <div class="bar-item bar-v1" style="--h: 50%;"><span class="bar-val">50%</span></div>
+                    <div class="bar-item bar-v2" style="--h: 100%;"><span class="bar-val">100%</span></div>
+                  </div>
+                  <div class="bar-col-group summary-group">
+                    <div class="bar-item bar-v1" style="--h: 46.2%;"><span class="bar-val">46.2%</span></div>
+                    <div class="bar-item bar-v2" style="--h: 100%;"><span class="bar-val">100%</span></div>
+                  </div>
+                </div>
+                <div class="x-axis">
+                  <span class="x-label">用户认证</span>
+                  <span class="x-label">优惠券核销</span>
+                  <span class="x-label">订单管理</span>
+                  <span class="x-label summary">综合通过率</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: 核心功能三 · AI 缺陷根因诊断 ==================== -->
+    <section class="slide slide-light" id="slide-6" data-note="核心功能三（1:50-2:10）：当自动化测试抓到失败用例后，AI 缺陷诊断台会直接分析请求、响应与堆栈，自动定级、写出复现步骤和根因，甚至直接给出红绿对比的修复代码 Diff，大幅缩短研发与测试的沟通闭环。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">05 / AI DEFECT DIAGNOSIS</div>
+          <h2>核心功能三：AI 缺陷根因剖析与修复代码建议</h2>
+        </div>
+        <div class="grid-2">
+          <article class="card reveal d1">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="badge-num fail">!</span>
+              <h3>自动化断言失败现场（真实抓包）</h3>
+            </div>
+            <pre class="code-box">POST /sut/api/coupons/apply
+Request:
+  {"coupon_code": "SAVE20", "order_amount": 100}
+Expected: HTTP 200 (final_amount = 80)
+Actual:   HTTP 400
+  {"error": "未达到满 100 元使用门槛"}</pre>
+            <div class="status-note">
+              <strong>断言差异摘要：</strong>预期 HTTP 200、实付 80 元，实际返回 HTTP 400 被拒绝核销。传统排查需人工翻阅源码定位条件分支。
+            </div>
+          </article>
+
+          <article class="card reveal d2">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span class="badge-num">AI</span>
+              <h3>AI 自动生成结构化缺陷单与代码 Diff</h3>
+            </div>
+            <div class="bug-headline">缺陷单示例（TC-008）· 优惠券满减门槛边界缺陷 [P1]</div>
+            <p>
+              后端门槛判断误将包含边界的 <code class="mono">order_amount &gt;= 100</code> 写为严格大于 <code class="mono">&gt; 100</code>，导致恰好满 100 元的订单无法享受满减优惠。
+            </p>
+            <pre class="code-box"><span class="diff-line diff-del">- if amount &gt; 100:</span><span class="diff-line diff-add">+ if amount &gt;= 100:</span><span class="diff-line diff-ctx">      return jsonify({</span><span class="diff-line diff-ctx">          "code": 0, "final_amount": round(amount - 20, 2)</span><span class="diff-line diff-ctx">      }), 200</span></pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: 浅色现场演示过渡页（方案 A） ==================== -->
+    <section class="slide slide-light" id="slide-7" data-note="现场演示切换（2:10-4:30）：接下来我直接点击页面上的『进入 TestMind AI 系统界面演示』按钮，在当前浏览器内无缝切换到系统界面，带大家完整走一遍这 4 个核心步骤！演示完点击系统右上角『汇报 PPT』即可一键回到第 8 页总结。">
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">06 / LIVE SYSTEM DEMO</div>
+          <h2>系统界面现场功能演示 · LIVE DEMO</h2>
+        </div>
+        <div class="grid-2">
+          <article class="card demo-step-card reveal d1">
+            <span class="badge-num">01</span>
+            <div>
+              <h3>总览看板一览</h3>
+              <p>查看 KPI 指标、通过率趋势与四维测试方法覆盖分布。</p>
+            </div>
+          </article>
+          <article class="card demo-step-card reveal d2">
+            <span class="badge-num">02</span>
+            <div>
+              <h3>AI 智能生成用例</h3>
+              <p>一键填入业务需求，实时生成结构化用例并导出 Excel。</p>
+            </div>
+          </article>
+          <article class="card demo-step-card reveal d3">
+            <span class="badge-num">03</span>
+            <div>
+              <h3>v1.0 实测抓 Bug</h3>
+              <p>一键执行 13 条接口用例，捕获 7 条失败（覆盖 6 类典型缺陷）。</p>
+            </div>
+          </article>
+          <article class="card demo-step-card reveal d4">
+            <span class="badge-num">04</span>
+            <div>
+              <h3>AI 诊断与 v1.1 回归</h3>
+              <p>输出修复代码 Diff，切 v1.1 验证 100% 通过并预览报告。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="demo-cta-bar reveal d4">
+          <button class="btn-cta btn-cta-primary" id="btnEnterSystem">
+            进入 TestMind AI 系统界面演示 →
+          </button>
+          <button class="btn-cta btn-cta-secondary" id="btnEnterSystemNewTab">
+            在新标签页打开系统 ↗
+          </button>
+        </div>
+
+        <div class="server-status-bar checking reveal d4" id="serverStatusBar" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="serverStatusText">正在检测本地测试平台服务状态...</span>
+          <button type="button" class="btn-recheck" id="btnRecheckServer" hidden>重新检测</button>
+        </div>
+
+        <div class="planb-strip reveal d4" aria-label="演示关键数据快照">
+          <div class="planb-item"><strong>01 看板总览</strong><span>13 条用例 · 4 维覆盖 100%</span></div>
+          <div class="planb-item"><strong>02 v1.0 实测</strong><span>46.2% 通过（6 过 / 7 败）</span></div>
+          <div class="planb-item"><strong>03 AI 诊断</strong><span>7 张缺陷单 · 含修复 Diff</span></div>
+          <div class="planb-item"><strong>04 v1.1 回归</strong><span>100% PASS · HTML/PDF 报告</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: 深色总结与致谢 ==================== -->
+    <section class="slide slide-dark" id="slide-8" data-note="总结收尾（4:30-5:00）：总结一下，TestMind AI 实现了 AI 与软件测试的完整业务闭环，既能真实抓 Bug，又能给修复建议并自动回归。未来我们计划进一步扩展到 Web UI 自动化巡检与 CI/CD 集成。我的汇报到此结束，感谢各位老师和同学，欢迎提问！">
+      <div class="geo-ring geo-ring-1" aria-hidden="true"></div>
+      <div class="geo-ring geo-ring-2" aria-hidden="true"></div>
+      <div class="slide-content">
+        <div class="slide-header reveal">
+          <div class="kicker">07 / SUMMARY &amp; ROADMAP</div>
+          <h2>项目价值总结与后续演进方向</h2>
+        </div>
+        <div class="grid-3">
+          <article class="card-glass reveal d1">
+            <span class="badge-num">01</span>
+            <h3>AI + 软测深度融合</h3>
+            <p>覆盖需求分析、用例设计、自动执行与缺陷诊断全链路，形成可落地工程闭环。</p>
+            <div class="card-meta">四维方法 · 100% 覆盖</div>
+          </article>
+          <article class="card-glass reveal d2">
+            <span class="badge-num">02</span>
+            <h3>真实可验证闭环</h3>
+            <p>内置双版本业务靶场与 pytest 自动化验证，缺陷捕获与修复回归直观可见。</p>
+            <div class="card-meta">46.2% → 100% 可复现</div>
+          </article>
+          <article class="card-glass reveal d3">
+            <span class="badge-num">03</span>
+            <h3>后续演进路线</h3>
+            <p>拓展 Playwright UI 视觉巡检、对接 CI/CD 流水线并接入企业需求 RAG 知识库。</p>
+            <div class="card-meta">UI 巡检 · CI/CD · RAG</div>
+          </article>
+        </div>
+        <div class="reveal d4" style="text-align: center; padding-top: 8px; width: 100%;">
+          <h2 style="text-align: center;">感谢各位老师与同学的聆听！</h2>
+          <p class="mono" style="margin-top: 6px; font-size: var(--small-size); color: var(--brand-light); text-align: center;">
+            TestMind AI · 24号项目汇报
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 演讲者提词抽屉（按 N 开关） -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="演讲者备注">
+    <div class="notes-head">
+      <span>演讲者提词（←/→ 翻页 · F 全屏 · N 提词）</span>
+      <button class="ctrl-btn" id="btnCloseNotes" style="padding: 2px 6px;">✕</button>
+    </div>
+    <div class="notes-body" id="notesBody"></div>
+  </aside>
+
+  <!-- 左下角弱化自动淡化控制栏 -->
+  <div class="deck-controls" id="deckControls" role="toolbar" aria-label="幻灯片控制栏">
+    <button class="ctrl-btn" id="btnPrev" title="上一页 (←)">←</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="btnNext" title="下一页 (→ / 空格)">→</button>
+    <span class="ctrl-sep"></span>
+    <button class="ctrl-btn" id="btnNotes" title="开关演讲提词 (N)">提词</button>
+    <button class="ctrl-btn" id="btnFull" title="全屏放映 (F)">全屏</button>
+    <span class="ctrl-sep"></span>
+    <button class="ctrl-btn accent" id="btnQuickDemo" title="一键切入 TestMind AI 系统界面">进入系统 →</button>
+  </div>
+
+  <script>
+    class PresentationController {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll(".slide"));
+        this.total = this.slides.length;
+        this.current = 0;
+        this.wheelLock = false;
+        this.touchStartY = 0;
+        this.idleTimer = null;
+
+        this.progressBar = document.getElementById("progressBar");
+        this.navDotsEl = document.getElementById("navDots");
+        this.counterEl = document.getElementById("slideCounter");
+        this.notesDrawer = document.getElementById("notesDrawer");
+        this.notesBody = document.getElementById("notesBody");
+        this.controlsEl = document.getElementById("deckControls");
+        this.statusBar = document.getElementById("serverStatusBar");
+        this.statusText = document.getElementById("serverStatusText");
+        this.recheckBtn = document.getElementById("btnRecheckServer");
+        this.serverOnline = null;
+        this.offlinePollTimer = null;
+
+        this.initDots();
+        this.initObserver();
+        this.bindEvents();
+        this.jumpFromHash();
+        this.checkBackend();
+      }
+
+      getApiOrigin() {
+        return window.location.protocol === "file:" ? "http://127.0.0.1:5000" : window.location.origin;
+      }
+
+      getSystemUrl() {
+        return window.location.protocol === "file:" ? "http://127.0.0.1:5000/" : "/";
+      }
+
+      renderServerStatus(online) {
+        if (!this.statusBar || !this.statusText) return;
+        this.statusBar.classList.remove("checking", "online", "offline");
+        if (online) {
+          this.statusBar.classList.add("online");
+          this.statusText.textContent = "本地系统服务已就绪（127.0.0.1:5000）— 点击上方按钮即可直接进入";
+          if (this.recheckBtn) this.recheckBtn.hidden = true;
+        } else {
+          this.statusBar.classList.add("offline");
+          this.statusText.textContent = "本地服务未启动：请先双击「一键启动汇报与系统.bat」（保持黑框不要关闭），启动后自动变绿";
+          if (this.recheckBtn) this.recheckBtn.hidden = false;
+        }
+      }
+
+      async checkBackend(timeoutMs = 1500) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(`${this.getApiOrigin()}/api/health`, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          this.serverOnline = res.ok;
+        } catch (e) {
+          this.serverOnline = false;
+        } finally {
+          clearTimeout(timer);
+        }
+        this.renderServerStatus(this.serverOnline);
+        if (!this.serverOnline && !this.offlinePollTimer) {
+          this.offlinePollTimer = setInterval(() => this.checkBackend(1200), 4000);
+        } else if (this.serverOnline && this.offlinePollTimer) {
+          clearInterval(this.offlinePollTimer);
+          this.offlinePollTimer = null;
+        }
+        return this.serverOnline;
+      }
+
+      highlightOfflineNotice() {
+        if (this.current !== 6) this.goTo(6);
+        if (!this.statusBar) return;
+        this.statusBar.classList.remove("attention");
+        void this.statusBar.offsetWidth;
+        this.statusBar.classList.add("attention");
+      }
+
+      async enterSystem(newTab = false) {
+        try {
+          sessionStorage.setItem("tm_demo_done", "1");
+        } catch (e) {}
+        const url = this.getSystemUrl();
+        if (newTab) {
+          if (this.serverOnline === true) {
+            window.open(url, "_blank");
+            return;
+          }
+          const ok = await this.checkBackend(1200);
+          if (ok) {
+            const win = window.open(url, "_blank");
+            if (!win) window.location.href = url;
+          } else {
+            this.highlightOfflineNotice();
+          }
+          return;
+        }
+        const ok = await this.checkBackend(1200);
+        if (ok) {
+          window.location.href = url;
+        } else {
+          this.highlightOfflineNotice();
+        }
+      }
+
+      wakeControls() {
+        this.controlsEl.classList.add("awake");
+        clearTimeout(this.idleTimer);
+        this.idleTimer = setTimeout(() => {
+          this.controlsEl.classList.remove("awake");
+        }, 2800);
+      }
+
+      initDots() {
+        this.navDotsEl.innerHTML = this.slides
+          .map((_, i) => `<button class="nav-dot ${i === 0 ? "active" : ""}" data-idx="${i}" aria-label="跳转到第 ${i + 1} 页"></button>`)
+          .join("");
+        this.dots = Array.from(this.navDotsEl.querySelectorAll(".nav-dot"));
+      }
+
+      initObserver() {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                const idx = this.slides.indexOf(entry.target);
+                if (idx !== -1) this.updateUI(idx);
+              }
+            });
+          },
+          { threshold: 0.5 }
+        );
+        this.slides.forEach((s) => observer.observe(s));
+        this.slides[0].classList.add("is-visible");
+      }
+
+      updateUI(idx) {
+        this.current = idx;
+        this.counterEl.textContent = `${idx + 1} / ${this.total}`;
+        this.progressBar.style.width = `${((idx + 1) / this.total) * 100}%`;
+        this.dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        this.notesBody.textContent = this.slides[idx].dataset.note || "";
+        if (idx === 6) this.checkBackend(1200);
+      }
+
+      goTo(idx) {
+        const target = Math.max(0, Math.min(this.total - 1, idx));
+        this.slides[target].scrollIntoView({ behavior: "smooth" });
+        this.updateUI(target);
+      }
+
+      jumpFromHash() {
+        const m = window.location.hash.match(/slide-(\d+)/);
+        if (m) {
+          const idx = parseInt(m[1], 10) - 1;
+          if (idx >= 0 && idx < this.total) {
+            setTimeout(() => {
+              this.slides[idx].scrollIntoView({ behavior: "auto" });
+              this.slides[idx].classList.add("is-visible");
+              this.updateUI(idx);
+            }, 60);
+            return;
+          }
+        }
+        this.updateUI(0);
+      }
+
+      toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      toggleNotes() {
+        this.notesDrawer.classList.toggle("open");
+      }
+
+      bindEvents() {
+        document.getElementById("btnPrev").addEventListener("click", () => this.goTo(this.current - 1));
+        document.getElementById("btnNext").addEventListener("click", () => this.goTo(this.current + 1));
+        document.getElementById("btnNotes").addEventListener("click", () => this.toggleNotes());
+        document.getElementById("btnCloseNotes").addEventListener("click", () => this.notesDrawer.classList.remove("open"));
+        document.getElementById("btnFull").addEventListener("click", () => this.toggleFullscreen());
+        document.getElementById("btnQuickDemo").addEventListener("click", () => this.enterSystem(false));
+        document.getElementById("btnEnterSystem").addEventListener("click", () => this.enterSystem(false));
+        document.getElementById("btnEnterSystemNewTab").addEventListener("click", () => this.enterSystem(true));
+        this.recheckBtn?.addEventListener("click", () => this.checkBackend(1200));
+        window.addEventListener("focus", () => this.checkBackend(1200));
+
+        this.navDotsEl.addEventListener("click", (e) => {
+          const dot = e.target.closest(".nav-dot");
+          if (dot) this.goTo(Number(dot.dataset.idx));
+        });
+
+        window.addEventListener("mousemove", () => this.wakeControls(), { passive: true });
+
+        window.addEventListener("keydown", (e) => {
+          if (["ArrowRight", "ArrowDown", "Space", "PageDown"].includes(e.code)) {
+            e.preventDefault();
+            this.goTo(this.current + 1);
+          } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.code)) {
+            e.preventDefault();
+            this.goTo(this.current - 1);
+          } else if (e.code === "Home") {
+            e.preventDefault();
+            this.goTo(0);
+          } else if (e.code === "End") {
+            e.preventDefault();
+            this.goTo(this.total - 1);
+          } else if (e.key === "f" || e.key === "F") {
+            this.toggleFullscreen();
+          } else if (e.key === "n" || e.key === "N") {
+            this.toggleNotes();
+          }
+        });
+
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            if (window.innerWidth <= 780) return;
+            if (this.wheelLock || Math.abs(e.deltaY) < 24) return;
+            this.wheelLock = true;
+            this.goTo(this.current + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => (this.wheelLock = false), 500);
+          },
+          { passive: true }
+        );
+
+        window.addEventListener("touchstart", (e) => {
+          this.touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        window.addEventListener("touchend", (e) => {
+          if (window.innerWidth <= 780) return;
+          const dy = this.touchStartY - e.changedTouches[0].clientY;
+          if (Math.abs(dy) > 45) this.goTo(this.current + (dy > 0 ? 1 : -1));
+        }, { passive: true });
+      }
+    }
+
+    new PresentationController();
+  </script>
+</body>
+</html>

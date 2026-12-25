@@ -1,0 +1,9 @@
+flask>=3.0
+flask-cors>=4.0
+requests>=2.31
+openpyxl>=3.1
+pytest>=8.0
+PyJWT>=2.8
+cryptography>=42.0
+PyYAML>=6.0
+# python-pptx>=0.6.23  # Optional: only needed when regenerating TestMind-AI项目汇报.pptx

@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TestMind AI · 企业级智能接口测试与缺陷诊断平台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧深色导航栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 7l9 5 9-5-9-5z"/>
+            <path d="M3 17l9 5 9-5"/>
+            <path d="M3 12l9 5 9-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">TestMind AI</div>
+          <div class="brand-sub">多项目接口测试与诊断平台</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="主导航">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>总览与引导</span>
+        </button>
+
+        <button class="nav-item" data-view="projects">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+          <span>项目与环境</span>
+        </button>
+
+        <button class="nav-item" data-view="cases">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+          </svg>
+          <span>接口导入与用例工坊</span>
+        </button>
+
+        <button class="nav-item" data-view="runner">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>执行、调度与 CI/CD</span>
+        </button>
+
+        <button class="nav-item" data-view="defects">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>AI 缺陷诊断台</span>
+          <span class="nav-badge" id="navDefectBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>模型、权限与运维</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="main-wrap">
+      <!-- 顶部工作台栏 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">测试效能总览与日常引导</h1>
+          <div class="page-subtitle" id="pageSubtitle">多项目隔离 · 接口导入 · 并发异步执行 · AI 根因诊断</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="workspace-switcher" title="切换当前工作项目与测试环境">
+            <span class="ws-label">项目</span>
+            <select class="ws-select" id="topProjectSelect" aria-label="切换项目"></select>
+            <span class="ws-label">环境</span>
+            <select class="ws-select" id="topEnvSelect" aria-label="切换环境"></select>
+          </div>
+
+          <div class="sut-switcher" id="sutSwitcherWrap" title="内置被测靶场版本切换（仅管理员可修改）">
+            <span class="switcher-label">靶场</span>
+            <button class="seg-btn active" id="btnSutV1" data-ver="v1.0" type="button">v1.0</button>
+            <button class="seg-btn" id="btnSutV2" data-ver="v1.1" type="button">v1.1</button>
+          </div>
+
+          <button class="engine-pill" id="btnEngineBadge" type="button" title="查看或配置 AI 模型">
+            <span class="dot"></span>
+            <span id="engineBadgeText">本地智能引擎</span>
+          </button>
+
+          <div class="user-pill" id="userPill">
+            <span class="user-name" id="userBadgeName">未登录</span>
+            <span class="role-tag" id="userBadgeRole">-</span>
+            <button class="btn-ghost btn-sm" id="btnChangePwd" type="button" title="修改密码">改密</button>
+            <button class="btn-ghost btn-sm" id="btnLogout" type="button" title="退出登录">退出</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 无项目提示条 -->
+      <div class="view-pad hidden" id="noProjectBannerWrap" style="padding:16px 24px 0;">
+        <div class="alert-banner" id="noProjectBanner">
+          <span>当前账号尚未加入任何测试项目。您可以立即创建一个新项目开始测试，或联系管理员为您分配项目权限。</span>
+          <button class="btn-primary btn-sm" id="btnQuickCreateProject" type="button">+ 立即创建新项目</button>
+        </div>
+      </div>
+
+      <!-- 视图 1：总览与引导 -->
+      <main class="view active" id="view-dashboard">
+        <!-- 新手日常引导清单 -->
+        <section class="card onboarding-card">
+          <div class="card-head">
+            <div>
+              <h2>新手日常引导清单（5 步跑通接口自动化闭环）</h2>
+              <div class="muted-text">根据当前项目实时状态自动追踪进度，点击任意卡片直达对应工作台</div>
+            </div>
+            <span class="pill-indigo" id="onboardingProgressPill">已完成 0 / 5 步</span>
+          </div>
+          <div class="onboarding-steps" id="onboardingChecklist">
+            <button class="onboard-step" id="obStep1" data-goto="projects" type="button">
+              <div class="onboard-head"><span class="step-num">1</span><span class="step-status" id="obStep1Status">待开始</span></div>
+              <div class="onboard-title">创建 / 选择项目</div>
+              <div class="onboard-desc">建立隔离的项目空间与成员权限</div>
+            </button>
+            <button class="onboard-step" id="obStep2" data-goto="projects" type="button">
+              <div class="onboard-head"><span class="step-num">2</span><span class="step-status" id="obStep2Status">待配置</span></div>
+              <div class="onboard-title">配置环境与鉴权</div>
+              <div class="onboard-desc">设置 Base URL、环境变量与 Bearer/Basic/Key</div>
+            </button>
+            <button class="onboard-step" id="obStep3" data-goto="cases" type="button">
+              <div class="onboard-head"><span class="step-num">3</span><span class="step-status" id="obStep3Status">0 条用例</span></div>
+              <div class="onboard-title">导入文档或 AI 生成</div>
+              <div class="onboard-desc">解析 OpenAPI/Postman 或输入需求生成用例</div>
+            </button>
+            <button class="onboard-step" id="obStep4" data-goto="runner" type="button">
+              <div class="onboard-head"><span class="step-num">4</span><span class="step-status" id="obStep4Status">待执行</span></div>
+              <div class="onboard-title">异步并发执行测试</div>
+              <div class="onboard-desc">实时进度追踪、变量提取与 5 维断言</div>
+            </button>
+            <button class="onboard-step" id="obStep5" data-goto="defects" type="button">
+              <div class="onboard-head"><span class="step-num">5</span><span class="step-status" id="obStep5Status">待查看</span></div>
+              <div class="onboard-title">AI 诊断与导出/备份</div>
+              <div class="onboard-desc">根因 Diff 诊断、多格式报告与系统备份</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- KPI -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">当前项目用例总数</div>
+            <div class="kpi-value" id="kpiTotalCases">0</div>
+            <div class="kpi-foot">支持 OpenAPI / Postman / AI 生成</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">最近批次通过率</div>
+            <div class="kpi-value text-teal" id="kpiPassRate">0%</div>
+            <div class="kpi-foot">同步真实 HTTP 与靶场执行结果</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">项目缺陷总数</div>
+            <div class="kpi-value text-rose" id="kpiDefects">0</div>
+            <div class="kpi-foot" id="kpiOpenDefects">待修复：0 个</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">四维方法覆盖度</div>
+            <div class="kpi-value text-indigo" id="kpiMethodCoverage">0%</div>
+            <div class="kpi-foot" id="kpiMethodFoot">等价类 / 边界值 / 异常流 / 安全</div>
+          </div>
+        </section>
+
+        <!-- 图表 -->
+        <section class="charts-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>执行通过率趋势</h2>
+              <span class="pill-muted">最近执行批次</span>
+            </div>
+            <div class="chart-box" id="trendChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>缺陷严重程度 & 用例方法分布</h2>
+              <span class="pill-muted">质量分布</span>
+            </div>
+            <div class="chart-box" id="categoryChart" style="flex-direction:column;align-items:stretch;gap:14px;"></div>
+          </div>
+        </section>
+
+        <!-- 最近执行 -->
+        <section class="card">
+          <div class="card-head">
+            <h2>近期执行记录</h2>
+            <button class="btn-ghost btn-sm" data-goto="runner" type="button">前往执行中心 →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>批次</th>
+                  <th>环境 / 靶场</th>
+                  <th>触发方式</th>
+                  <th>范围</th>
+                  <th>通过 / 失败</th>
+                  <th>通过率</th>
+                  <th>耗时</th>
+                  <th>执行时间</th>
+                </tr>
+              </thead>
+              <tbody id="recentRunsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- 视图 2：项目与环境 -->
+      <main class="view" id="view-projects">
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card-head">
+              <h2>测试项目列表</h2>
+              <button class="btn-primary btn-sm" id="btnNewProject" type="button">+ 新建项目</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>编号 / 名称</th>
+                    <th>说明</th>
+                    <th>我的权限</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" id="projectMembersCard">
+            <div class="card-head">
+              <h2>当前项目成员管理</h2>
+              <span class="pill-muted" id="membersProjectLabel">-</span>
+            </div>
+            <div class="filter-bar" id="memberAddBar">
+              <select id="memberUserSelect" style="min-width:150px;"></select>
+              <input id="memberUserIdInput" type="number" placeholder="用户 ID" class="hidden" style="width:100px;" />
+              <select id="memberRoleSelect">
+                <option value="member">member（读写）</option>
+                <option value="viewer">viewer（只读）</option>
+                <option value="admin">admin（项目管理员）</option>
+              </select>
+              <button class="btn-teal btn-sm" id="btnAddMember" type="button">添加 / 更新成员</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>用户名</th>
+                    <th>全局角色</th>
+                    <th>项目角色</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="projectMembersBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>测试环境与鉴权配置</h2>
+              <div class="muted-text">支持环境变量、公共请求头及加密保存的 Bearer / Basic / API Key 鉴权（回显严格脱敏，留空不覆盖）</div>
+            </div>
+            <button class="btn-primary btn-sm" id="btnNewEnv" type="button">+ 新建环境</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>环境名称</th>
+                  <th>Base URL</th>
+                  <th>鉴权类型与凭证摘要</th>
+                  <th>变量 / 请求头</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="envsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- 视图 3：接口导入与用例工坊 -->
+      <main class="view" id="view-cases">
+        <div class="split-layout">
+          <!-- 左侧：导入 / AI 生成 -->
+          <section class="card">
+            <div class="subtabs">
+              <button class="subtab-btn active" id="tabCaseImport" type="button">OpenAPI / Postman 导入</button>
+              <button class="subtab-btn" id="tabCaseAiGen" type="button">AI 智能用例生成</button>
+            </div>
+
+            <!-- 子面板 A：OpenAPI / Swagger / Postman 导入 -->
+            <div class="subtab-panel active" id="panelCaseImport">
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="importFormat">文档格式</label>
+                  <select id="importFormat">
+                    <option value="auto">自动识别（推荐）</option>
+                    <option value="openapi">OpenAPI 3.0 (JSON/YAML)</option>
+                    <option value="swagger">Swagger 2.0 (JSON/YAML)</option>
+                    <option value="postman">Postman Collection v2.0/v2.1</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="importFile">上传本地接口文档 (.json / .yaml / .yml)</label>
+                  <input id="importFile" type="file" accept=".json,.yaml,.yml,.txt" />
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="importContent">或直接粘贴 OpenAPI / Swagger / Postman 内容</label>
+                <textarea id="importContent" rows="9" class="mono-input" placeholder='粘贴 JSON 或 YAML 文档内容，例如 {"openapi": "3.0.0", "info": ...}'></textarea>
+              </div>
+              <div class="check-group" style="margin-bottom:12px;">
+                <label class="check-chip"><input type="checkbox" id="importGenNeg" checked /> 自动生成异常流/边界负向用例</label>
+                <label class="check-chip"><input type="checkbox" id="importAutoSave" checked /> 解析后直接保存入库</label>
+              </div>
+              <div class="action-bar">
+                <button class="btn-primary" id="btnImportSpec" type="button">解析并导入接口用例</button>
+              </div>
+              <div class="coverage-bar hidden" id="importSummary" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- 子面板 B：AI 智能用例生成 -->
+            <div class="subtab-panel" id="panelCaseAiGen">
+              <div class="preset-bar" id="presetBar"></div>
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="reqModule">业务模块名称</label>
+                  <input id="reqModule" type="text" placeholder="例如：用户认证 / 订单管理" />
+                </div>
+                <div class="form-row">
+                  <label for="genModelSelect">指定生成模型</label>
+                  <select id="genModelSelect">
+                    <option value="">自动（项目默认 → 全局默认 → 本地引擎）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="reqText">需求规格与接口说明</label>
+                <textarea id="reqText" rows="6" placeholder="粘贴业务需求、接口路径、参数规则或状态机说明..."></textarea>
+              </div>
+              <div class="form-row">
+                <label for="reqEndpointSpec">可选：结构化接口定义 JSON（Endpoint Spec）</label>
+                <textarea id="reqEndpointSpec" rows="3" class="mono-input" placeholder='可选，如 {"method":"POST","path":"/api/orders","body":{"amount":100}}'></textarea>
+              </div>
+              <div class="form-row">
+                <label>测试设计方法</label>
+                <div class="check-group" id="techChecks">
+                  <label class="check-chip"><input type="checkbox" value="等价类划分" checked /> 等价类划分</label>
+                  <label class="check-chip"><input type="checkbox" value="边界值分析" checked /> 边界值分析</label>
+                  <label class="check-chip"><input type="checkbox" value="异常流测试" checked /> 异常流测试</label>
+                  <label class="check-chip"><input type="checkbox" value="安全性测试" checked /> 安全性测试</label>
+                </div>
+              </div>
+              <div class="action-bar">
+                <button class="btn-primary" id="btnGenerate" type="button">AI 智能生成测试用例</button>
+                <button class="btn-secondary" id="btnGenAllSuite" type="button">加载全套靶场演示用例</button>
+              </div>
+              <div class="ai-progress hidden" id="genProgress">
+                <div class="spinner"></div>
+                <span id="genProgressText">正在解析需求实体与边界条件...</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 右侧：用例库管理 -->
+          <section class="card">
+            <div class="card-head">
+              <h2>项目测试用例库</h2>
+              <div class="head-actions">
+                <button class="btn-primary btn-sm" id="btnNewCase" type="button">+ 新建用例</button>
+                <button class="btn-teal btn-sm hidden" id="btnSaveGenerated" type="button">保存预览用例入库</button>
+                <button class="btn-ghost btn-sm" id="btnExportCasesXlsx" type="button">导出 Excel</button>
+                <button class="btn-ghost btn-sm" id="btnExportCasesMd" type="button">导出 Markdown</button>
+              </div>
+            </div>
+
+            <div class="coverage-bar hidden" id="coverageSummary"></div>
+
+            <div class="filter-bar">
+              <select id="filterCaseModule">
+                <option value="全部模块">全部模块</option>
+              </select>
+              <select id="filterCaseCategory">
+                <option value="全部类型">全部测试方法</option>
+                <option value="等价类划分">等价类划分</option>
+                <option value="边界值分析">边界值分析</option>
+                <option value="异常流测试">异常流测试</option>
+                <option value="安全性测试">安全性测试</option>
+              </select>
+              <span class="muted-text" id="caseCountLabel">共 0 条用例</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>顺序 / 编号</th>
+                    <th>模块 / 标题</th>
+                    <th>方法 & 优先级</th>
+                    <th>接口与断言</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="casesTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- 视图 4：执行中心、调度与 CI/CD -->
+      <main class="view" id="view-runner">
+        <section class="card">
+          <div class="subtabs">
+            <button class="subtab-btn active" data-runner-tab="execute" type="button">执行中心与结果详情</button>
+            <button class="subtab-btn" data-runner-tab="schedules" type="button">定时巡检调度</button>
+            <button class="subtab-btn" data-runner-tab="webhooks" type="button">CI/CD Webhook 与 CLI</button>
+            <button class="subtab-btn" data-runner-tab="reportPreview" type="button">多格式测试报告</button>
+          </div>
+
+          <!-- Runner Tab 1: 执行与历史 -->
+          <div class="subtab-panel active" id="runnerPanel-execute">
+            <div class="runner-toolbar">
+              <div class="toolbar-left">
+                <select id="runnerEnvSelect" aria-label="选择执行环境"></select>
+                <select id="runnerModuleSelect" aria-label="选择模块">
+                  <option value="全部模块">全部模块（完整套件）</option>
+                </select>
+                <label class="check-chip" title="并发数 (1-10)">
+                  并发
+                  <input id="runnerConcurrency" type="number" min="1" max="10" value="1" style="width:56px;padding:3px 6px;" />
+                </label>
+                <label class="check-chip" title="开启后后台异步执行并实时轮询进度">
+                  <input id="runnerAsyncToggle" type="checkbox" checked /> 异步后台执行
+                </label>
+                <button class="btn-ghost btn-sm" id="btnToggleCasePicker" type="button">指定用例 (全部)</button>
+                <button class="btn-primary" id="btnRunTests" type="button">开始执行测试</button>
+                <button class="btn-rose hidden" id="btnDiagnoseAllFailed" type="button">AI 诊断失败用例</button>
+              </div>
+              <div class="toolbar-right">
+                <span class="version-hint" id="runnerVersionHint">靶场状态：v1.0</span>
+              </div>
+            </div>
+
+            <!-- 指定用例多选器 -->
+            <div class="hidden" id="runnerCasePickerWrap" style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="muted-text">勾选要执行的特定用例（不勾选则按上方模块执行全部）：</span>
+                <button class="btn-ghost btn-sm" id="btnClearCasePicker" type="button">清空选择</button>
+              </div>
+              <div class="case-picker-box" id="runnerCasePicker"></div>
+            </div>
+
+            <!-- 异步执行实时进度条 -->
+            <div class="progress-wrap hidden" id="asyncProgressWrap">
+              <div class="progress-meta">
+                <span id="asyncProgressLabel">正在后台执行测试...</span>
+                <span id="asyncProgressCount">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="asyncProgressFill"></div>
+              </div>
+            </div>
+
+            <!-- 批次汇总栏 + 一键导出 -->
+            <div class="run-summary-bar hidden" id="runSummaryBar"></div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>编号</th>
+                    <th>标题</th>
+                    <th>请求</th>
+                    <th>预期 / 实际状态码</th>
+                    <th>耗时</th>
+                    <th>结果</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="runResultsBody">
+                  <tr><td colspan="7" class="empty-cell">选择环境与范围后点击「开始执行测试」，或从下方历史批次中查看详情。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 详细结果检查器 -->
+            <div class="card hidden" id="resultInspector" style="margin-top:16px;background:#F8FAFC;">
+              <div class="card-head">
+                <h2 id="inspectorTitle">请求、变量与多维断言详情</h2>
+                <button class="btn-ghost btn-sm" id="btnCloseInspector" type="button">关闭</button>
+              </div>
+              <div class="inspector-grid">
+                <div>
+                  <div class="code-label">请求头（Request Headers）</div>
+                  <pre class="code-block" id="inspectorReqHeaders"></pre>
+                  <div class="code-label" style="margin-top:10px;">请求体（Request Payload）</div>
+                  <pre class="code-block" id="inspectorReq"></pre>
+                </div>
+                <div>
+                  <div class="code-label">响应头（Response Headers）</div>
+                  <pre class="code-block" id="inspectorRespHeaders"></pre>
+                  <div class="code-label" style="margin-top:10px;">响应体（Response Body）</div>
+                  <pre class="code-block" id="inspectorResp"></pre>
+                </div>
+              </div>
+              <div class="inspector-grid">
+                <div>
+                  <div class="code-label">提取的运行时变量（Extracted Vars）</div>
+                  <pre class="code-block" id="inspectorExtracted"></pre>
+                </div>
+                <div>
+                  <div class="code-label">执行日志 / 异常提示（Error Log）</div>
+                  <pre class="code-block" id="inspectorErrorLog"></pre>
+                </div>
+              </div>
+              <div class="code-label">逐条断言校验明细（Assertions）</div>
+              <div class="assertion-list" id="inspectorAssertions"></div>
+              <div class="assert-box" id="inspectorAssert"></div>
+            </div>
+
+            <!-- 历史执行批次列表 -->
+            <div style="margin-top:20px;">
+              <div class="card-head">
+                <h2>项目执行历史与报告导出</h2>
+                <button class="btn-ghost btn-sm" id="btnRefreshRuns" type="button">刷新列表</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>批次号</th>
+                      <th>环境 / 靶场</th>
+                      <th>状态</th>
+                      <th>触发方式</th>
+                      <th>通过 / 总数</th>
+                      <th>通过率</th>
+                      <th>创建时间</th>
+                      <th>详情与导出</th>
+                    </tr>
+                  </thead>
+                  <tbody id="runHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Runner Tab 2: 定时调度 -->
+          <div class="subtab-panel" id="runnerPanel-schedules">
+            <div class="card-head">
+              <div>
+                <h2>自动化定时巡检任务</h2>
+                <div class="muted-text">支持固定间隔（interval）与 Cron（HH:MM 或标准 5 段表达式）后台自动触发</div>
+              </div>
+              <button class="btn-primary btn-sm" id="btnNewSchedule" type="button">+ 新建定时任务</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>任务名称</th>
+                    <th>范围 / 并发</th>
+                    <th>调度规则</th>
+                    <th>状态</th>
+                    <th>上次 / 下次执行</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="schedulesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Runner Tab 3: CI/CD Webhook & CLI -->
+          <div class="subtab-panel" id="runnerPanel-webhooks">
+            <div class="two-col-grid">
+              <div>
+                <div class="card-head">
+                  <h2>Webhook 触发令牌管理</h2>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-row">
+                    <label for="whName">令牌名称</label>
+                    <input id="whName" type="text" placeholder="例如：GitHub Actions 门禁" />
+                  </div>
+                  <div class="form-row">
+                    <label for="whEnvSelect">绑定执行环境</label>
+                    <select id="whEnvSelect"></select>
+                  </div>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-row">
+                    <label for="whModuleSelect">执行模块</label>
+                    <select id="whModuleSelect">
+                      <option value="全部模块">全部模块</option>
+                    </select>
+                  </div>
+                  <div class="form-row">
+                    <label for="whConcurrency">并发数 (1-10)</label>
+                    <input id="whConcurrency" type="number" min="1" max="10" value="2" />
+                  </div>
+                </div>
+                <button class="btn-primary" id="btnCreateWebhook" type="button">生成 Webhook 令牌</button>
+
+                <div class="table-wrap" style="margin-top:16px;">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>名称</th>
+                        <th>令牌前缀</th>
+                        <th>范围 / 并发</th>
+                        <th>上次触发</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="webhooksTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div class="card-head">
+                  <h2>CLI 命令行与流水线集成指南</h2>
+                </div>
+                <div class="code-label">本地 / CI 流水线直接运行 CLI（非零失败码自动阻断流水线）：</div>
+                <pre class="code-block" id="cliSnippetBox"></pre>
+                <div class="code-label" style="margin-top:12px;">Webhook POST 触发示例：</div>
+                <pre class="code-block" id="whSnippetBox">curl -X POST http://127.0.0.1:5000/api/webhooks/trigger/&lt;YOUR_WEBHOOK_TOKEN&gt; \
+  -H "Content-Type: application/json" \
+  -d '{"module": "全部模块", "concurrency": 2}'</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Runner Tab 4: 多格式报告预览 -->
+          <div class="subtab-panel" id="runnerPanel-reportPreview">
+            <div class="filter-bar">
+              <select id="reportRunSelect" style="min-width:300px;"></select>
+              <button class="btn-teal btn-sm" id="btnDownloadHtmlReport" type="button">新窗口打开 HTML / 打印 PDF</button>
+              <button class="btn-ghost btn-sm" id="btnPreviewRunJson" type="button">导出 JSON</button>
+              <button class="btn-ghost btn-sm" id="btnPreviewRunMd" type="button">导出 Markdown</button>
+              <button class="btn-ghost btn-sm" id="btnPreviewRunXlsx" type="button">导出 Excel (.xlsx)</button>
+            </div>
+            <iframe class="report-frame" id="reportPreviewFrame" title="测试报告预览"></iframe>
+          </div>
+        </section>
+      </main>
+
+      <!-- 视图 5：AI 缺陷诊断台 -->
+      <main class="view" id="view-defects">
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>AI 智能缺陷根因诊断台</h2>
+              <div class="muted-text">支持选择运行批次、附加自定义错误上下文 / 堆栈日志及指定 AI 模型进行深度根因分析</div>
+            </div>
+            <div class="head-actions">
+              <button class="btn-teal btn-sm" id="btnSwitchToV2AndRerun" type="button">切换 v1.1 修复版并回归验证</button>
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:10px;">
+            <div class="form-row">
+              <label for="diagRunSelect">选择待诊断执行批次</label>
+              <select id="diagRunSelect">
+                <option value="">自动选择最近存在失败的批次</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="diagModelSelect">选择诊断模型</label>
+              <select id="diagModelSelect">
+                <option value="">自动（项目默认 → 全局默认 → 本地引擎）</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="defectsFilterStatus">状态筛选</label>
+              <select id="defectsFilterStatus">
+                <option value="">全部状态</option>
+                <option value="open">待修复 (open)</option>
+                <option value="verified">已回归验证 (verified)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="diagErrorContext">可选：补充报错日志 / 服务端异常堆栈 (Error Context)</label>
+            <textarea id="diagErrorContext" rows="3" class="mono-input" placeholder="粘贴服务端 Traceback、超时日志或网关报错上下文以辅助 AI 更精准定位根因..."></textarea>
+          </div>
+
+          <div class="action-bar" style="margin-bottom:16px;">
+            <button class="btn-primary" id="btnDiagnoseSelected" type="button">AI 执行根因诊断</button>
+          </div>
+
+          <div class="defects-list" id="defectsList"></div>
+        </section>
+      </main>
+
+      <!-- 视图 6：模型、权限与运维 -->
+      <main class="view" id="view-settings">
+        <section class="card">
+          <div class="subtabs">
+            <button class="subtab-btn active" data-settings-tab="models" type="button">多模型配置与引擎</button>
+            <button class="subtab-btn admin-only-el" data-settings-tab="users" type="button">用户与 RBAC 权限</button>
+            <button class="subtab-btn admin-only-el" data-settings-tab="audit" type="button">审计日志</button>
+            <button class="subtab-btn admin-only-el" data-settings-tab="backup" type="button">备份与迁移</button>
+          </div>
+
+          <!-- Settings Tab 1: 多模型与兜底配置 -->
+          <div class="subtab-panel active" id="settingsPanel-models">
+            <div class="card-head">
+              <div>
+                <h2>多模型配置库（全局模型 & 项目级模型）</h2>
+                <div class="muted-text">密钥使用 Fernet 加密存储，列表与编辑表单严格脱敏显示，留空或含 **** 不会覆盖原有密钥</div>
+              </div>
+              <button class="btn-primary btn-sm" id="btnNewModel" type="button">+ 新增模型配置</button>
+            </div>
+            <div class="table-wrap" style="margin-bottom:22px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>名称 / 作用域</th>
+                    <th>Base URL / 模型</th>
+                    <th>API Key 状态</th>
+                    <th>默认 / 启用</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="modelsTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="card" style="background:#F8FAFC;" id="legacySettingsCard">
+              <div class="card-head">
+                <div>
+                  <h2>系统级靶场与兜底 AI 配置（仅系统管理员可修改）</h2>
+                  <div class="muted-text">当项目/全局模型库未配置默认模型时，将回退至以下全局兜底设置</div>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="cfgSutVersion">内置靶场版本</label>
+                  <select id="cfgSutVersion">
+                    <option value="v1.0">v1.0（待测缺陷版）</option>
+                    <option value="v1.1">v1.1（AI 修复回归版）</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="cfgAiMode">兜底运行模式</label>
+                  <select id="cfgAiMode">
+                    <option value="local">本地智能引擎（离线稳态）</option>
+                    <option value="llm">兼容大模型 API（OpenAI 协议）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-row">
+                  <label for="cfgBaseUrl">API Base URL</label>
+                  <input id="cfgBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+                </div>
+                <div class="form-row">
+                  <label for="cfgModel">模型名称</label>
+                  <input id="cfgModel" type="text" placeholder="deepseek-chat" />
+                </div>
+                <div class="form-row">
+                  <label for="cfgApiKey">API Key（留空不覆盖）</label>
+                  <input id="cfgApiKey" type="password" placeholder="未设置（输入新密钥以更新）" />
+                </div>
+              </div>
+              <div class="action-bar">
+                <label class="check-chip"><input type="checkbox" id="cfgClearApiKey" /> 清空现有兜底密钥</label>
+                <button class="btn-primary btn-sm" id="btnSaveSettings" type="button">保存全局设置</button>
+                <button class="btn-secondary btn-sm" id="btnTestLlm" type="button">测试连通性</button>
+              </div>
+              <div class="settings-msg" id="settingsMsg"></div>
+            </div>
+          </div>
+
+          <!-- Settings Tab 2: 用户与 RBAC（Admin） -->
+          <div class="subtab-panel" id="settingsPanel-users">
+            <div class="card-head">
+              <div>
+                <h2>系统用户与角色权限 (RBAC)</h2>
+                <div class="muted-text">支持 admin（系统管理员）、member（项目读写成员）、viewer（全平台只读访客）</div>
+              </div>
+              <button class="btn-primary btn-sm" id="btnNewUser" type="button">+ 新建用户</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID / 用户名</th>
+                    <th>显示名</th>
+                    <th>全局角色</th>
+                    <th>状态</th>
+                    <th>最近登录</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Settings Tab 3: 审计日志（Admin） -->
+          <div class="subtab-panel" id="settingsPanel-audit">
+            <div class="card-head">
+              <h2>系统安全与操作审计日志</h2>
+              <div class="filter-bar" style="margin:0;">
+                <input id="auditFilterAction" type="text" placeholder="动作过滤（如 auth.login）" />
+                <input id="auditFilterUsername" type="text" placeholder="用户名" style="width:130px;" />
+                <button class="btn-primary btn-sm" id="btnSearchAudit" type="button">查询</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>时间</th>
+                    <th>用户 / 角色</th>
+                    <th>动作</th>
+                    <th>资源</th>
+                    <th>状态码</th>
+                    <th>详情</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogsBody"></tbody>
+              </table>
+            </div>
+            <div class="action-bar" style="justify-content:flex-end;margin-top:12px;">
+              <button class="btn-secondary btn-sm" id="btnAuditPrev" type="button">上一页</button>
+              <span class="muted-text" id="auditPageInfo">第 1 页</span>
+              <button class="btn-secondary btn-sm" id="btnAuditNext" type="button">下一页</button>
+            </div>
+          </div>
+
+          <!-- Settings Tab 4: 备份与迁移（Admin） -->
+          <div class="subtab-panel" id="settingsPanel-backup">
+            <div class="two-col-grid">
+              <div class="card" style="background:#F8FAFC;">
+                <div class="card-head"><h2>导出完整备份包</h2></div>
+                <p class="muted-text">导出包含用户、项目、环境（加密密文）、模型、用例、运行记录、缺陷、定时任务、Webhook 哈希与配置的完整 JSON 备份包（严禁含明文密钥）。</p>
+                <button class="btn-teal" id="btnBackupExport" type="button">下载完整 JSON 备份</button>
+              </div>
+              <div class="card" style="background:#F8FAFC;">
+                <div class="card-head"><h2>恢复 / 迁移 JSON 备份包</h2></div>
+                <div class="form-row">
+                  <label for="backupFile">选择本地备份 JSON 文件</label>
+                  <input id="backupFile" type="file" accept=".json" />
+                </div>
+                <div class="form-row">
+                  <label for="backupJsonInput">或直接粘贴备份 JSON</label>
+                  <textarea id="backupJsonInput" rows="4" class="mono-input" placeholder='{"schema_version": ...}'></textarea>
+                </div>
+                <button class="btn-rose" id="btnBackupImport" type="button">校验并原子恢复备份</button>
+                <div class="settings-msg" id="backupMsg"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 认证 / 首启引导模态框 -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="authModalTitle">欢迎使用 TestMind AI</h2>
+      </div>
+      <div class="auth-banner hidden" id="authSetupBanner">
+        检测到当前为首次本地启动（系统尚无账号）。请初始化首个本地管理员账号，创建后将自动成为 <strong>admin</strong> 并进入工作台。
+      </div>
+      <div class="subtabs" id="authTabs">
+        <button class="subtab-btn active" id="tabAuthLogin" type="button">账号登录</button>
+        <button class="subtab-btn" id="tabAuthRegister" type="button">注册账号</button>
+      </div>
+      <div class="form-row">
+        <label for="authUsername">用户名（至少 2 个字符）</label>
+        <input id="authUsername" type="text" autocomplete="username" placeholder="例如：admin" />
+      </div>
+      <div class="form-row hidden" id="authDisplayNameWrap">
+        <label for="authDisplayName">显示名称（可选）</label>
+        <input id="authDisplayName" type="text" placeholder="例如：测试负责人" />
+      </div>
+      <div class="form-row">
+        <label for="authPassword">密码（至少 6 位）</label>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="请输入至少 6 位密码" />
+      </div>
+      <div class="settings-msg" id="authError" style="color:#E11D48;margin-bottom:10px;"></div>
+      <button class="btn-primary" id="btnAuthSubmit" type="button" style="width:100%;">登录并进入工作台</button>
+    </div>
+  </div>
+
+  <!-- 修改密码模态框 -->
+  <div class="modal-backdrop hidden" id="changePwdModal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3>修改当前账号密码</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="changePwdModal" type="button">关闭</button>
+      </div>
+      <div class="form-row">
+        <label for="cpOldPwd">原密码</label>
+        <input id="cpOldPwd" type="password" />
+      </div>
+      <div class="form-row">
+        <label for="cpNewPwd">新密码（至少 6 位）</label>
+        <input id="cpNewPwd" type="password" />
+      </div>
+      <div class="settings-msg" id="cpMsg"></div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="changePwdModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSavePwd" type="button">确认修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目编辑模态框 -->
+  <div class="modal-backdrop hidden" id="projectModal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3 id="projectModalTitle">新建测试项目</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="projectModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="prjEditId" />
+      <div class="form-row">
+        <label for="prjName">项目名称</label>
+        <input id="prjName" type="text" placeholder="例如：核心交易系统接口测试" />
+      </div>
+      <div class="form-row">
+        <label for="prjDesc">项目描述</label>
+        <textarea id="prjDesc" rows="3" placeholder="简述被测系统与测试范围..."></textarea>
+      </div>
+      <div class="form-row hidden" id="prjDefaultEnvRow">
+        <label for="prjDefaultEnv">默认环境</label>
+        <select id="prjDefaultEnv"></select>
+      </div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="projectModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveProject" type="button">保存项目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 环境编辑模态框 -->
+  <div class="modal-backdrop hidden" id="envModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="envModalTitle">配置测试环境</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="envModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="envEditId" />
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="envName">环境名称</label>
+          <input id="envName" type="text" placeholder="例如：测试环境 / 预发环境" />
+        </div>
+        <div class="form-row">
+          <label for="envBaseUrl">Base URL（留空表示本地内置靶场）</label>
+          <input id="envBaseUrl" type="text" placeholder="http://127.0.0.1:8080 或留空" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="envAuthType">环境级鉴权方式</label>
+          <select id="envAuthType">
+            <option value="none">无鉴权 (none)</option>
+            <option value="bearer">Bearer Token</option>
+            <option value="basic">Basic Auth</option>
+            <option value="apikey">API Key (Header / Query)</option>
+          </select>
+        </div>
+        <div class="form-row" style="justify-content:flex-end;">
+          <label class="check-chip"><input type="checkbox" id="envIsDefault" /> 设为当前项目默认环境</label>
+        </div>
+      </div>
+      <div id="envAuthFields" class="form-grid-2"></div>
+      <div class="form-row hidden" id="envClearAuthRow">
+        <label class="check-chip"><input type="checkbox" id="envClearAuth" /> 清除已保存的鉴权凭证</label>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="envVarsJson">环境变量 (JSON 对象)</label>
+          <textarea id="envVarsJson" rows="4" class="mono-input">{}</textarea>
+        </div>
+        <div class="form-row">
+          <label for="envHeadersJson">公共请求头 (JSON 对象)</label>
+          <textarea id="envHeadersJson" rows="4" class="mono-input">{}</textarea>
+        </div>
+      </div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="envModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveEnv" type="button">保存环境</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用例新建/编辑模态框 -->
+  <div class="modal-backdrop hidden" id="caseModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="caseModalTitle">新建测试用例</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="caseModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="caseEditId" />
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="caseTitle">用例标题</label>
+          <input id="caseTitle" type="text" placeholder="例如：正常登录获取 JWT Token" />
+        </div>
+        <div class="form-row">
+          <label for="caseModule">所属模块</label>
+          <input id="caseModule" type="text" placeholder="例如：用户认证" />
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label for="caseCategory">测试方法</label>
+          <select id="caseCategory">
+            <option value="等价类划分">等价类划分</option>
+            <option value="边界值分析">边界值分析</option>
+            <option value="异常流测试">异常流测试</option>
+            <option value="安全性测试">安全性测试</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="casePriority">优先级</label>
+          <select id="casePriority">
+            <option value="P0">P0</option>
+            <option value="P1" selected>P1</option>
+            <option value="P2">P2</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="caseMethod">HTTP 方法</label>
+          <select id="caseMethod">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-row" style="grid-column:span 2;">
+          <label for="caseEndpoint">接口路径 / URL（支持 {{var}}）</label>
+          <input id="caseEndpoint" type="text" class="mono-input" placeholder="/sut/api/auth/login" />
+        </div>
+        <div class="form-row">
+          <label for="caseExpectedStatus">预期状态码</label>
+          <input id="caseExpectedStatus" type="number" value="200" />
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label for="caseExpectedContains">预期包含文本</label>
+          <input id="caseExpectedContains" type="text" placeholder="可选关键字" />
+        </div>
+        <div class="form-row">
+          <label for="caseSortOrder">执行顺序 (sort_order)</label>
+          <input id="caseSortOrder" type="number" value="0" />
+        </div>
+        <div class="form-row">
+          <label for="caseTimeoutMs">超时 (ms)</label>
+          <input id="caseTimeoutMs" type="number" value="10000" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="casePayloadJson">请求体 Payload (JSON)</label>
+          <textarea id="casePayloadJson" rows="4" class="mono-input">{}</textarea>
+        </div>
+        <div class="form-row">
+          <label for="caseHeadersJson">用例请求头 Headers (JSON)</label>
+          <textarea id="caseHeadersJson" rows="4" class="mono-input">{}</textarea>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="caseAuthOverrideJson">鉴权覆盖 Auth Override (JSON)</label>
+          <textarea id="caseAuthOverrideJson" rows="3" class="mono-input">{}</textarea>
+        </div>
+        <div class="form-row">
+          <label for="caseExtractRulesJson">变量提取规则 Extract Rules (JSON 数组)</label>
+          <textarea id="caseExtractRulesJson" rows="3" class="mono-input">[]</textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="caseAssertionsJson">多维断言规则 Assertions (JSON 数组，支持 status/header/jsonpath/schema/latency_ms/body_contains)</label>
+        <textarea id="caseAssertionsJson" rows="4" class="mono-input">[]</textarea>
+      </div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="caseModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveCase" type="button">保存用例</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 定时调度模态框 -->
+  <div class="modal-backdrop hidden" id="scheduleModal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3 id="scheduleModalTitle">新建定时巡检任务</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="scheduleModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="schedEditId" />
+      <div class="form-row">
+        <label for="schedName">任务名称</label>
+        <input id="schedName" type="text" placeholder="例如：每小时核心接口巡检" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="schedEnvId">执行环境</label>
+          <select id="schedEnvId"></select>
+        </div>
+        <div class="form-row">
+          <label for="schedModule">执行模块</label>
+          <select id="schedModule">
+            <option value="全部模块">全部模块</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="schedType">调度模式</label>
+          <select id="schedType">
+            <option value="interval">固定间隔 (interval)</option>
+            <option value="cron">Cron 表达式 (cron)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="schedConcurrency">并发数 (1-10)</label>
+          <input id="schedConcurrency" type="number" min="1" max="10" value="1" />
+        </div>
+      </div>
+      <div class="form-row" id="schedIntervalRow">
+        <label for="schedInterval">间隔秒数 (interval_seconds)</label>
+        <input id="schedInterval" type="number" min="5" value="3600" />
+      </div>
+      <div class="form-row hidden" id="schedCronRow">
+        <label for="schedCron">Cron 表达式（如 02:30 或 */15 * * * *）</label>
+        <input id="schedCron" type="text" class="mono-input" placeholder="*/30 * * * *" />
+      </div>
+      <label class="check-chip"><input type="checkbox" id="schedEnabled" checked /> 启用该定时任务</label>
+      <div class="action-bar" style="justify-content:flex-end;margin-top:14px;">
+        <button class="btn-secondary btn-sm" data-close-modal="scheduleModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveSchedule" type="button">保存任务</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Webhook 一次性令牌展示模态框 -->
+  <div class="modal-backdrop hidden" id="webhookTokenModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Webhook 令牌已生成（仅此一次显示明文）</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="webhookTokenModal" type="button">我已保存，关闭</button>
+      </div>
+      <div class="auth-banner">
+        出于安全规范，服务端仅保存该令牌的 SHA-256 哈希摘要，关闭窗口后将无法再次查看完整令牌，请立即复制保存。
+      </div>
+      <div class="form-row">
+        <label>Webhook 令牌</label>
+        <div style="display:flex;gap:8px;">
+          <input id="whOnceTokenText" type="text" readonly class="mono-input" style="flex:1;" />
+          <button class="btn-teal btn-sm" id="btnCopyWhToken" type="button">复制令牌</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>cURL 触发命令</label>
+        <pre class="code-block" id="whOnceCurlText"></pre>
+        <div class="action-bar">
+          <button class="btn-secondary btn-sm" id="btnCopyWhCurl" type="button">复制 cURL 命令</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 多模型配置模态框 -->
+  <div class="modal-backdrop hidden" id="modelModal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3 id="modelModalTitle">配置 AI 模型</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="modelModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="modelEditId" />
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="modelNameInput">显示名称</label>
+          <input id="modelNameInput" type="text" placeholder="例如：DeepSeek V3 生产模型" />
+        </div>
+        <div class="form-row">
+          <label for="modelScope">作用域</label>
+          <select id="modelScope">
+            <option value="project">当前项目专用</option>
+            <option value="global">全局共享（仅 Admin）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="modelBaseUrl">API Base URL</label>
+        <input id="modelBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="modelModelName">Model ID</label>
+          <input id="modelModelName" type="text" placeholder="deepseek-chat" />
+        </div>
+        <div class="form-row">
+          <label for="modelProvider">协议类型</label>
+          <select id="modelProvider">
+            <option value="openai_compatible">OpenAI 兼容协议</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="modelApiKey">API Key（编辑时留空或 **** 不覆盖）</label>
+        <input id="modelApiKey" type="password" placeholder="sk-..." />
+      </div>
+      <div class="check-group" style="margin-bottom:12px;">
+        <label class="check-chip"><input type="checkbox" id="modelIsDefault" /> 设为默认</label>
+        <label class="check-chip"><input type="checkbox" id="modelIsEnabled" checked /> 启用</label>
+        <label class="check-chip hidden" id="modelClearKeyWrap"><input type="checkbox" id="modelClearKey" /> 清空现有密钥</label>
+      </div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="modelModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveModel" type="button">保存模型</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户管理模态框 -->
+  <div class="modal-backdrop hidden" id="userModal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3 id="userModalTitle">新建用户</h3>
+        <button class="btn-ghost btn-sm" data-close-modal="userModal" type="button">关闭</button>
+      </div>
+      <input type="hidden" id="userEditId" />
+      <div class="form-row">
+        <label for="userUsername">用户名</label>
+        <input id="userUsername" type="text" placeholder="至少 2 个字符" />
+      </div>
+      <div class="form-row">
+        <label for="userDisplayName">显示名</label>
+        <input id="userDisplayName" type="text" placeholder="例如：张三" />
+      </div>
+      <div class="form-row">
+        <label for="userPassword">密码（编辑时留空表示不修改）</label>
+        <input id="userPassword" type="password" placeholder="至少 6 位" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="userRole">全局角色</label>
+          <select id="userRole">
+            <option value="member">member</option>
+            <option value="viewer">viewer</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+        <div class="form-row" style="justify-content:flex-end;">
+          <label class="check-chip"><input type="checkbox" id="userActive" checked /> 账号启用</label>
+        </div>
+      </div>
+      <div class="action-bar" style="justify-content:flex-end;">
+        <button class="btn-secondary btn-sm" data-close-modal="userModal" type="button">取消</button>
+        <button class="btn-primary btn-sm" id="btnSaveUser" type="button">保存用户</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

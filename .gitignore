@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Local runtime database, encryption keys, secrets & backups
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite*
+data/.secret.key
+data/*.json
+*.key
+*.pem
+.env
+.env.*
+
+# Generated exports & logs
+*.log
+*.pptx
+reports/
+exports/
+tmp/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
